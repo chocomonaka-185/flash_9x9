@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>こえで九九カード</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="stage-badge" id="danBadge">1 の だん</div>
+    <div class="progress" id="progressDots"></div>
+
+    <div class="card">
+      <p class="question emoji-mode" id="questionText">😍</p>
+      <p class="feedback" id="feedbackText">「スタート」をおしてね！</p>
+    </div>
+
+    <div class="heard-box">
+      きこえた ことば：<strong id="heardText">（まだ きいていません）</strong>
+    </div>
+
+    <div class="controls">
+      <button class="btn-start" id="startBtn">🎤 スタート</button>
+      <button class="btn-stop" id="stopBtn" disabled>⏹ ストップ</button>
+      <button class="btn-next-dan" id="nextDanBtn" disabled>⏭ 次のだんへ</button>
+    </div>
+  </div>
+
+  <!-- 右下の音量インジケーター -->
+  <div class="mic-meter" id="micMeter" aria-label="マイク音量インジケーター">
+    <div class="mic-meter-header">
+      <span><span class="mic-dot"></span><span id="micStatusLabel">マイクOFF</span></span>
+      <span id="micPercent">0%</span>
+    </div>
+    <div class="meter-track">
+      <div class="meter-bar" id="meterBar"></div>
+    </div>
+  </div>
+
+  <script src="./kuku-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
