@@ -3,40 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>こえで九九カード</title>
+  <title>かけざん九九（くく）にチャレンジ！</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="app">
-    <div class="stage-badge" id="danBadge">1 の だん</div>
-    <div class="progress" id="progressDots"></div>
+  <!-- タイトル画面 -->
+  <main class="screen active" id="titleScreen">
+    <div class="scatter-layer" id="titleScatterLayer" aria-hidden="true"></div>
 
-    <div class="card">
-      <p class="question emoji-mode" id="questionText">😍</p>
-      <p class="feedback" id="feedbackText">「スタート」をおしてね！</p>
-    </div>
+    <div class="card-box title-card">
+      <h1 class="title-heading">
+        <span class="title-line1"><span class="title-kakezan">かけざん</span><span class="title-kuku">九九（くく）</span><span class="title-ni">に</span></span><br />
+        <span class="title-line2"><span class="title-challenge">チャレンジ</span><span class="title-ex">！</span></span>
+      </h1>
 
-    <div class="heard-box">
-      きこえた ことば：<strong id="heardText">（まだ きいていません）</strong>
-    </div>
+      <div class="select-area">
+        <label for="titleDanSelect" class="select-label">だんを えらんでね</label>
+        <select id="titleDanSelect" class="dan-select">
+          <option value="1">1のだん</option>
+          <option value="2">2のだん</option>
+          <option value="3">3のだん</option>
+          <option value="4">4のだん</option>
+          <option value="5">5のだん</option>
+          <option value="6">6のだん</option>
+          <option value="7">7のだん</option>
+          <option value="8">8のだん</option>
+          <option value="9">9のだん</option>
+          <option value="random" selected>おまかせ</option>
+        </select>
+      </div>
 
-    <div class="controls">
-      <button class="btn-start" id="startBtn">🎤 スタート</button>
-      <button class="btn-stop" id="stopBtn" disabled>⏹ ストップ</button>
-      <button class="btn-next-dan" id="nextDanBtn" disabled>⏭ 次のだんへ</button>
+      <button type="button" class="btn btn-primary btn-large" id="titleStartBtn">スタート</button>
     </div>
-  </div>
+  </main>
 
-  <!-- 右下の音量インジケーター -->
-  <div class="mic-meter" id="micMeter" aria-label="マイク音量インジケーター">
-    <div class="mic-meter-header">
-      <span><span class="mic-dot"></span><span id="micStatusLabel">マイクOFF</span></span>
-      <span id="micPercent">0%</span>
+  <!-- Nのだん画面 -->
+  <main class="screen" id="gameScreen">
+    <div class="card-box game-card">
+      <div class="stage-badge" id="danBadge">1のだん</div>
+
+      <div class="progress" id="progressBars" aria-label="1から9までの進捗"></div>
+
+      <div class="question-panel">
+        <p class="question-text" id="questionText">1 × 1 = ？</p>
+        <p class="feedback-text" id="feedbackText">となえて、または にゅうりょくして「けってい」をおしてね！</p>
+      </div>
+
+      <div class="input-row">
+        <input
+          type="text"
+          id="answerInput"
+          class="answer-input"
+          placeholder="例：いんいちがいち"
+          autocomplete="off"
+        />
+        <button type="button" class="btn btn-decide" id="decideBtn">けってい</button>
+        <button type="button" class="btn btn-clear" id="clearBtn">クリア</button>
+      </div>
+
+      <div class="footer-actions">
+        <button type="button" class="btn btn-back" id="gameTitleBtn">タイトルへ</button>
+      </div>
     </div>
-    <div class="meter-track">
-      <div class="meter-bar" id="meterBar"></div>
+  </main>
+
+  <!-- クリア画面 -->
+  <main class="screen" id="clearScreen">
+    <div class="card-box clear-card">
+      <h1 class="clear-heading" id="clearHeading">おめでとう！1のだんクリア！</h1>
+      <p class="clear-emoji" id="clearEmoji">🎉</p>
+
+      <div class="select-area">
+        <label for="clearDanSelect" class="select-label">つぎの だんを えらんでね</label>
+        <select id="clearDanSelect" class="dan-select">
+          <option value="1">1のだん</option>
+          <option value="2">2のだん</option>
+          <option value="3">3のだん</option>
+          <option value="4">4のだん</option>
+          <option value="5">5のだん</option>
+          <option value="6">6のだん</option>
+          <option value="7">7のだん</option>
+          <option value="8">8のだん</option>
+          <option value="9">9のだん</option>
+          <option value="random" selected>おまかせ</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-large" id="clearStartBtn">スタート</button>
+
+      <div class="footer-actions">
+        <button type="button" class="btn btn-back" id="clearTitleBtn">タイトルへ</button>
+      </div>
     </div>
-  </div>
+  </main>
 
   <script src="./kuku-data.js"></script>
   <script src="./app.js"></script>
