@@ -11,196 +11,288 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 16px 16px 88px;
+  padding: 20px;
+  overflow-x: hidden;
 }
 
-.app {
-  background: #fff;
+.screen {
+  display: none;
   width: 100%;
-  max-width: 540px;
+  max-width: 580px;
+  position: relative;
+}
+
+.screen.active {
+  display: block;
+}
+
+.card-box {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.96);
   border-radius: 24px;
-  padding: 28px 24px;
+  padding: 32px 24px;
   box-shadow: 0 10px 30px rgba(0, 80, 160, 0.12);
   text-align: center;
 }
 
+/* タイトル周囲に散りばめる数字・顔文字 */
+.scatter-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.scatter-item {
+  position: absolute;
+  font-weight: 900;
+  user-select: none;
+  line-height: 1;
+  opacity: 0.9;
+}
+
+.scatter-number {
+  font-size: 2.1rem;
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+}
+
+.scatter-face {
+  font-size: 2.2rem;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.1));
+}
+
+/* タイトル画面 */
+.title-heading {
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1.45;
+  margin: 4px 0 26px;
+  letter-spacing: 0.02em;
+}
+
+.title-kakezan {
+  color: #fff;
+  -webkit-text-stroke: 2px #2e7d32;
+  text-shadow:
+    0 2px 0 #2e7d32,
+    2px 0 0 #2e7d32,
+    -2px 0 0 #2e7d32,
+    0 -2px 0 #2e7d32,
+    0 4px 8px rgba(46, 125, 50, 0.25);
+}
+
+.title-kuku {
+  color: #fff;
+  -webkit-text-stroke: 2px #ef6c00;
+  text-shadow:
+    0 2px 0 #ef6c00,
+    2px 0 0 #ef6c00,
+    -2px 0 0 #ef6c00,
+    0 -2px 0 #ef6c00,
+    0 4px 8px rgba(239, 108, 0, 0.25);
+}
+
+.title-ni {
+  color: #e53935;
+  margin: 0 2px;
+}
+
+.title-challenge {
+  color: #ec407a;
+}
+
+.title-ex {
+  color: #1e88e5;
+  margin-left: 2px;
+}
+
+.select-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.select-label {
+  font-size: 1.05rem;
+  font-weight: bold;
+  color: #444;
+}
+
+.dan-select {
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: bold;
+  padding: 12px 24px;
+  min-width: 220px;
+  border: 3px solid #90caf9;
+  border-radius: 14px;
+  background: #f8fbff;
+  color: #222;
+  cursor: pointer;
+}
+
+/* Nのだん画面 */
 .stage-badge {
   display: inline-block;
   background: #ff9800;
   color: #fff;
   font-weight: bold;
-  font-size: 1.2rem;
-  padding: 6px 20px;
+  font-size: 1.25rem;
+  padding: 6px 22px;
   border-radius: 999px;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .progress {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
   gap: 6px;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
-.dot {
-  width: 24px;
-  height: 10px;
-  border-radius: 5px;
+.progress-bar {
+  height: 12px;
+  border-radius: 999px;
   background: #dce8f5;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.2s;
 }
 
-.dot.done {
+.progress-bar.done {
   background: #4caf50;
 }
 
-.dot.current {
+.progress-bar.current {
   background: #ff9800;
+  transform: scaleY(1.2);
 }
 
-.card {
+.question-panel {
   background: #fffdf5;
   border: 4px solid #ffd54f;
   border-radius: 20px;
-  padding: 36px 16px;
+  padding: 32px 16px;
   margin-bottom: 20px;
 }
 
-.question {
-  font-size: 3.4rem;
+.question-text {
+  font-size: 3.2rem;
   font-weight: bold;
   letter-spacing: 0.04em;
   margin: 0;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
-.question.emoji-mode {
-  font-size: 4.5rem;
-}
-
-.feedback {
-  min-height: 2.2em;
-  font-size: 1.25rem;
+.feedback-text {
+  min-height: 2em;
+  font-size: 1.15rem;
   font-weight: bold;
   margin: 12px 0 0;
   color: #1976d2;
 }
 
-.feedback.ok {
+.feedback-text.ok {
   color: #2e7d32;
 }
 
-.feedback.ng {
+.feedback-text.ng {
   color: #d32f2f;
 }
 
-.heard-box {
-  background: #f5f7fa;
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 0.95rem;
-  color: #555;
-  margin-bottom: 20px;
-}
-
-.controls {
+.input-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
+  align-items: center;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-button {
+.answer-input {
+  flex: 1 1 220px;
+  min-width: 180px;
   font-family: inherit;
-  font-size: 1.1rem;
+  font-size: 1.2rem;
+  padding: 12px 14px;
+  border: 2px solid #90caf9;
+  border-radius: 12px;
+  outline: none;
+}
+
+.answer-input:focus {
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.15);
+}
+
+/* クリア画面 */
+.clear-heading {
+  font-size: 1.9rem;
+  color: #2e7d32;
+  margin: 0 0 12px;
+  line-height: 1.35;
+}
+
+.clear-emoji {
+  font-size: 4.8rem;
+  line-height: 1.2;
+  margin: 8px 0 24px;
+}
+
+.footer-actions {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid #eef2f6;
+}
+
+/* ボタン */
+.btn {
+  font-family: inherit;
+  font-size: 1.05rem;
   font-weight: bold;
   border: none;
-  border-radius: 14px;
-  padding: 14px 22px;
+  border-radius: 12px;
+  padding: 12px 20px;
   cursor: pointer;
   transition: transform 0.1s, opacity 0.2s;
 }
 
-button:active {
+.btn:active {
   transform: scale(0.97);
 }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-start {
+.btn-primary {
   background: #1976d2;
   color: #fff;
 }
 
-.btn-stop {
-  background: #e53935;
+.btn-large {
+  font-size: 1.25rem;
+  padding: 14px 36px;
+}
+
+.btn-decide {
+  background: #2e7d32;
   color: #fff;
 }
 
-.btn-next-dan {
+.btn-clear {
   background: #eceff1;
   color: #333;
 }
 
-/* --- 右下の音量インジケーター --- */
-.mic-meter {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  background: #fff;
-  border: 2px solid #d0dfef;
-  border-radius: 16px;
-  padding: 10px 14px;
-  box-shadow: 0 6px 20px rgba(0, 50, 110, 0.14);
-  min-width: 188px;
-  z-index: 100;
+.btn-back {
+  background: #e3f2fd;
+  color: #1565c0;
 }
 
-.mic-meter-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.85rem;
-  font-weight: bold;
-  color: #444;
-  margin-bottom: 6px;
-}
-
-.mic-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #b0bec5;
-  display: inline-block;
-  margin-right: 4px;
-}
-
-.mic-meter.active .mic-dot {
-  background: #e53935;
-  box-shadow: 0 0 0 4px rgba(229, 57, 53, 0.2);
-}
-
-.mic-meter.picking .mic-dot {
-  background: #43a047;
-  box-shadow: 0 0 0 5px rgba(67, 160, 71, 0.28);
-}
-
-.meter-track {
-  width: 100%;
-  height: 12px;
-  background: #e8eef5;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.meter-bar {
-  width: 0%;
-  height: 100%;
-  background: linear-gradient(90deg, #4caf50, #ffb300, #e53935);
-  border-radius: 999px;
-  transition: width 0.05s linear;
+@media (max-width: 520px) {
+  .title-heading {
+    font-size: 1.75rem;
+  }
+  .scatter-number,
+  .scatter-face {
+    font-size: 1.65rem;
+  }
 }
