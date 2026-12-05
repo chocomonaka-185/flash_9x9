@@ -8,11 +8,18 @@ body {
   color: #222;
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px;
+  padding: 16px;
   overflow-x: hidden;
+}
+
+/* 入力画面表示中は上揃えにして、キーボード表示時の見切れを防ぐ */
+body:has(#gameScreen.active) {
+  align-items: flex-start;
+  padding-top: 14px;
 }
 
 .screen {
@@ -31,7 +38,7 @@ body {
   z-index: 2;
   background: rgba(255, 255, 255, 0.96);
   border-radius: 24px;
-  padding: 32px 24px;
+  padding: 28px 24px;
   box-shadow: 0 10px 30px rgba(0, 80, 160, 0.12);
   text-align: center;
 }
@@ -136,26 +143,36 @@ body {
 }
 
 /* Nのだん画面 */
+.game-card {
+  padding-top: 16px;
+}
+
+.top-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 8px;
+}
+
 .stage-badge {
   display: inline-block;
   background: #ff9800;
   color: #fff;
   font-weight: bold;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   padding: 6px 22px;
   border-radius: 999px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .progress {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   gap: 6px;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 
 .progress-bar {
-  height: 12px;
+  height: 11px;
   border-radius: 999px;
   background: #dce8f5;
   transition: background 0.2s, transform 0.2s;
@@ -174,23 +191,23 @@ body {
   background: #fffdf5;
   border: 4px solid #ffd54f;
   border-radius: 20px;
-  padding: 32px 16px;
-  margin-bottom: 20px;
+  padding: 24px 14px;
+  margin-bottom: 16px;
 }
 
 .question-text {
-  font-size: 3.2rem;
+  font-size: 3.1rem;
   font-weight: bold;
   letter-spacing: 0.04em;
   margin: 0;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .feedback-text {
-  min-height: 2em;
-  font-size: 1.15rem;
+  min-height: 1.6em;
+  font-size: 1.05rem;
   font-weight: bold;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   color: #1976d2;
 }
 
@@ -211,11 +228,11 @@ body {
 }
 
 .answer-input {
-  flex: 1 1 220px;
-  min-width: 180px;
+  flex: 1 1 200px;
+  min-width: 160px;
   font-family: inherit;
-  font-size: 1.2rem;
-  padding: 12px 14px;
+  font-size: 1.15rem;
+  padding: 11px 14px;
   border: 2px solid #90caf9;
   border-radius: 12px;
   outline: none;
@@ -262,6 +279,12 @@ body {
   transform: scale(0.97);
 }
 
+.btn-compact {
+  font-size: 0.92rem;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+
 .btn-primary {
   background: #1976d2;
   color: #fff;
@@ -287,12 +310,69 @@ body {
   color: #1565c0;
 }
 
-@media (max-width: 520px) {
+/* スマートフォン・キーボード表示で縦幅が狭くなったときの調整 */
+@media (max-width: 520px), (max-height: 600px) {
+  body:has(#gameScreen.active) {
+    padding: 10px;
+  }
+
+  #gameScreen.active .card-box {
+    border-radius: 18px;
+    padding: 12px 14px 16px;
+  }
+
   .title-heading {
     font-size: 1.75rem;
   }
+
   .scatter-number,
   .scatter-face {
     font-size: 1.65rem;
+  }
+
+  .top-actions {
+    margin-bottom: 4px;
+  }
+
+  .stage-badge {
+    font-size: 1.05rem;
+    padding: 4px 16px;
+    margin-bottom: 8px;
+  }
+
+  .progress {
+    margin-bottom: 10px;
+  }
+
+  .progress-bar {
+    height: 8px;
+  }
+
+  .question-panel {
+    padding: 12px 10px;
+    margin-bottom: 10px;
+    border-width: 3px;
+    border-radius: 14px;
+  }
+
+  .question-text {
+    font-size: 2.3rem;
+  }
+
+  .feedback-text {
+    font-size: 0.95rem;
+    margin-top: 6px;
+    min-height: 1.4em;
+  }
+
+  .answer-input {
+    font-size: 1rem;
+    padding: 9px 12px;
+  }
+
+  .btn-decide,
+  .btn-clear {
+    padding: 9px 14px;
+    font-size: 0.98rem;
   }
 }
