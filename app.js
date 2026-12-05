@@ -1,69 +1,93 @@
+// --- 画面・UI要素 ---
+const titleScreen = document.getElementById("titleScreen");
+const gameScreen = document.getElementById("gameScreen");
+const clearScreen = document.getElementById("clearScreen");
+const titleScatterLayer = document.getElementById("titleScatterLayer");
+
+const titleDanSelect = document.getElementById("titleDanSelect");
+const clearDanSelect = document.getElementById("clearDanSelect");
+const titleStartBtn = document.getElementById("titleStartBtn");
+const clearStartBtn = document.getElementById("clearStartBtn");
+const gameTitleBtn = document.getElementById("gameTitleBtn");
+const clearTitleBtn = document.getElementById("clearTitleBtn");
+
+const danBadge = document.getElementById("danBadge");
+const progressBars = document.getElementById("progressBars");
+const questionText = document.getElementById("questionText");
+const feedbackText = document.getElementById("feedbackText");
+const answerInput = document.getElementById("answerInput");
+const decideBtn = document.getElementById("decideBtn");
+const clearBtn = document.getElementById("clearBtn");
+
+const clearHeading = document.getElementById("clearHeading");
+const clearEmoji = document.getElementById("clearEmoji");
+
+// --- 状態管理 ---
+let currentDan = 1;            // Nのだん（1〜9）
+let currentStep = 1;           // M（×1〜×9）
+let currentEmoji = pickRandomEmoji();
+let nextStageTimerId = null;
+
+// --- タイトル周囲のカラフルな数字と子どもの顔文字を配置 ---
+const NUMBER_COLORS = [
+  "#e53935", "#fb8c00", "#fdd835", "#43a047",
+  "#00acc1", "#1e88e5", "#8e24aa", "#ec407a"
+];
+
+const KID_FACES = ["😊", "😄", "🥳", "🤗", "😋", "😆", "🤓", "🤩", "😁", "🙂"];
+
+const SCATTER_LAYOUTS = [
+  { top: "5%",  left: "6%",  rot: -14 },
+  { top: "9%",  left: "22%", rot: 12  },
+  { top: "6%",  left: "42%", rot: -8  },
+  { top: "10%", left: "68%", rot: 15  },
+  { top: "6%",  left: "86%", rot: -12 },
+  { top: "24%", left: "4%",  rot: 10  },
+  { top: "28%", left: "92%", rot: -15 },
+  { top: "48%", left: "3%",  rot: -10 },
+  { top: "52%", left: "93%", rot: 12  },
+  { top: "72%", left: "5%",  rot: 14  },
+  { top: "74%", left: "91%", rot: -9  },
+  { top: "86%", left: "14%", rot: -12 },
+  { top: "88%", left: "34%", rot: 9   },
+  { top: "86%", left: "62%", rot: -11 },
+  { top: "89%", left: "82%", rot: 13  }
+];
+
+function renderTitleScatter() {
+  if (!titleScatterLayer) return;
+  titleScatterLayer.innerHTML = "";
+
+  SCATTER_LAYOUTS.forEach((pos, idx) => {
+    const span = document.createElement("span");
+    const isNumber = idx % 2 === 0;
+
+    span.className = `scatter-item ${isNumber ? "scatter-number" : "scatter-face"}`;
+    span.style.top = pos.top;
+    span.style.left = pos.left;
+    span.style.transform = `rotate(${pos.rot}deg)`;
+
+    if (isNumber) {
+      const num = (idx % 9) + 1;
+      span.textContent = String(num);
+      span.style.color = NUMBER_COLORS[idx % NUMBER_COLORS.length];
+    } else {
+      span.textContent = KID_FACES[idx % KID_FACES.length];
+    }
+
+    titleScatterLayer.appendChild(span);
+  });
+}
+
+// --- 絵文字選択 ---
 function pickRandomEmoji(excludeEmoji = "") {
   const candidates = EMOJIS.filter(e => e !== excludeEmoji);
   const index = Math.floor(Math.random() * candidates.length);
   return candidates[index];
 }
 
-// 音声認識の変換揺れを比較しやすい文字列へ正規化
-function normalizeKukuText(text) {
-  let s = text
-    .replace(/[\s、。！？・「」『』（）\(\)]/g, "")
-    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
-    .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
-
-  const replacements = [
-    [/印|陰|員|院|韻|イン|in/gi, "いん"],
-    [/一/g, "1"], [/二/g, "2"], [/三/g, "3"], [/四/g, "4"], [/五/g, "5"],
-    [/六/g, "6"], [/七/g, "7"], [/八/g, "8"], [/九/g, "9"], [/十/g, "10"],
-    [/位置|市/g, "いち"],
-    [/人/g, "にん"],
-    [/散|産/g, "さん"],
-    [/死|市|詩|氏|子/g, "し"],
-    [/語|後|誤|期/g, "ご"],
-    [/質|七/g, "しち"],
-    [/蜂|鉢/g, "はち"],
-    [/区|苦|句|紅|工/g, "く"],
-    [/葉っぱ/g, "はっぱ"],
-    [/白/g, "はっく"],
-    [/サザン|左袒/g, "さざん"],
-    [/サブ6|さぶ6/g, "さぶろく"]
-  ];
-
-  for (const [pattern, rep] of replacements) {
-    s = s.replace(pattern, rep);
-  }
-  return s.toLowerCase();
-}
-
-// --- 状態管理 ---
-let currentDan = 1;                       // Nの段 (1〜9)
-let currentStep = 1;                      // ×1 〜 ×9
-let currentEmoji = pickRandomEmoji();     // 待機中に表示する絵文字
-let isListening = false;
-let isTransitioning = false;              // 正解後の切り替え待ち二重判定防止フラグ
-let isWaitingStart = true;                // スタート押下待ち
-let transitionTimerId = null;             // 遷移タイマー管理用
-
-const danBadge = document.getElementById("danBadge");
-const progressDots = document.getElementById("progressDots");
-const questionText = document.getElementById("questionText");
-const feedbackText = document.getElementById("feedbackText");
-const heardText = document.getElementById("heardText");
-const startBtn = document.getElementById("startBtn");
-const stopBtn = document.getElementById("stopBtn");
-const nextDanBtn = document.getElementById("nextDanBtn");
-
-// 音量インジケーター要素
-const micMeter = document.getElementById("micMeter");
-const micStatusLabel = document.getElementById("micStatusLabel");
-const micPercent = document.getElementById("micPercent");
-const meterBar = document.getElementById("meterBar");
-
-// --- Web Audio API（正解チャイム：ピンポーン♪ ＋ 音量計測用） ---
+// --- Web Audio API（正解チャイム：ピンポーン♪） ---
 let audioCtx = null;
-let micStream = null;
-let analyser = null;
-let levelRafId = null;
 
 function ensureAudioContext() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -104,259 +128,194 @@ function playTone(freq, startTime, duration, volume) {
   osc.stop(startTime + duration);
 }
 
-// --- 右下インジケーター：マイク音量のリアルタイム計測 ---
-async function startVolumeMeter() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-  const ctx = ensureAudioContext();
-  if (!ctx) return;
+// --- 入力文字列の正規化と判定 ---
+function normalizeKukuText(text) {
+  let s = text
+    .replace(/[\s、。！？・「」『』（）\(\)]/g, "")
+    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
 
-  stopVolumeMeter();
+  const replacements = [
+    [/印|陰|員|院|韻|イン|in/gi, "いん"],
+    [/一/g, "1"], [/二/g, "2"], [/三/g, "3"], [/四/g, "4"], [/五/g, "5"],
+    [/六/g, "6"], [/七/g, "7"], [/八/g, "8"], [/九/g, "9"], [/十/g, "10"],
+    [/位置|市/g, "いち"],
+    [/人/g, "にん"],
+    [/散|産/g, "さん"],
+    [/死|市|詩|氏|子/g, "し"],
+    [/語|後|誤|期/g, "ご"],
+    [/質|七/g, "しち"],
+    [/蜂|鉢/g, "はち"],
+    [/区|苦|句|紅|工/g, "く"],
+    [/葉っぱ/g, "はっぱ"],
+    [/白/g, "はっく"],
+    [/サザン|左袒/g, "さざん"],
+    [/サブ6|さぶ6/g, "さぶろく"]
+  ];
 
-  try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const source = ctx.createMediaStreamSource(micStream);
-    analyser = ctx.createAnalyser();
-    analyser.fftSize = 256;
-    analyser.smoothingTimeConstant = 0.7;
-    source.connect(analyser);
-
-    const dataArray = new Uint8Array(analyser.frequencyBinCount);
-    micMeter.classList.add("active");
-    micStatusLabel.textContent = "ききとり中";
-
-    const updateLevel = () => {
-      if (!isListening || !analyser) return;
-
-      analyser.getByteTimeDomainData(dataArray);
-      let sumSquares = 0;
-      for (let i = 0; i < dataArray.length; i++) {
-        const norm = (dataArray[i] - 128) / 128;
-        sumSquares += norm * norm;
-      }
-      const rms = Math.sqrt(sumSquares / dataArray.length);
-      const level = Math.min(100, Math.round(rms * 320));
-
-      meterBar.style.width = `${level}%`;
-      micPercent.textContent = `${level}%`;
-
-      if (level >= 8) {
-        micMeter.classList.add("picking");
-        micStatusLabel.textContent = "こえを げんきに じゅしん中";
-      } else {
-        micMeter.classList.remove("picking");
-        micStatusLabel.textContent = "ききとり中";
-      }
-
-      levelRafId = requestAnimationFrame(updateLevel);
-    };
-
-    levelRafId = requestAnimationFrame(updateLevel);
-  } catch (e) {
-    // getUserMediaが使えない場合でも音声認識自体は継続可能
+  for (const [pattern, rep] of replacements) {
+    s = s.replace(pattern, rep);
   }
+  return s.toLowerCase();
 }
 
-function stopVolumeMeter() {
-  if (levelRafId) {
-    cancelAnimationFrame(levelRafId);
-    levelRafId = null;
-  }
-  if (micStream) {
-    micStream.getTracks().forEach(track => track.stop());
-    micStream = null;
-  }
-  analyser = null;
-  meterBar.style.width = "0%";
-  micPercent.textContent = "0%";
-  micMeter.classList.remove("active", "picking");
-  micStatusLabel.textContent = "マイクOFF";
-}
-
-// --- 次の段を1〜9からランダム選択（現在の段は除外） ---
-function pickNextDan(excludeDan) {
-  const candidates = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(d => d !== excludeDan);
-  const index = Math.floor(Math.random() * candidates.length);
-  return candidates[index];
-}
-
-// --- Web Speech API 初期化 ---
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognition = null;
-
-if (!SpeechRecognition) {
-  feedbackText.textContent = "このブラウザは 音声にんしきに たいおうしていません（Chromeなどをつかってね）";
-  feedbackText.className = "feedback ng";
-  startBtn.disabled = true;
-} else {
-  recognition = new SpeechRecognition();
-  recognition.lang = "ja-JP";
-  recognition.continuous = true;
-  recognition.interimResults = true;
-}
-
-// --- 画面の更新 ---
-function render() {
-  danBadge.textContent = `${currentDan} の だん`;
-
-  if (isWaitingStart) {
-    questionText.textContent = currentEmoji;
-    questionText.classList.add("emoji-mode");
-    nextDanBtn.disabled = true;
-  } else {
-    questionText.textContent = `${currentDan} × ${currentStep} ＝ ？`;
-    questionText.classList.remove("emoji-mode");
-    nextDanBtn.disabled = false;
-  }
-
-  progressDots.innerHTML = "";
-  for (let i = 1; i <= 9; i++) {
-    const dot = document.createElement("div");
-    dot.className = "dot";
-    if (!isWaitingStart) {
-      if (i < currentStep) dot.classList.add("done");
-      if (i === currentStep) dot.classList.add("current");
-    }
-    progressDots.appendChild(dot);
-  }
-}
-
-// --- 正誤判定（掛け算九九を唱えているか判定） ---
-function checkAnswer(transcript) {
-  if (isTransitioning || isWaitingStart) return;
-
-  const key = `${currentDan}-${currentStep}`;
+function isCorrectKuku(dan, step, rawText) {
+  const key = `${dan}-${step}`;
   const validPatterns = KUKU_READINGS[key] || [];
-  const normalizedSpoken = normalizeKukuText(transcript);
+  const normalizedSpoken = normalizeKukuText(rawText);
 
-  const isMatch = validPatterns.some(pattern => {
+  if (!normalizedSpoken) return false;
+
+  return validPatterns.some(pattern => {
     const normalizedTarget = normalizeKukuText(pattern);
     return normalizedSpoken.includes(normalizedTarget);
   });
-
-  if (isMatch) {
-    handleCorrect(currentDan * currentStep);
-  }
 }
 
-function handleCorrect(answer) {
-  isTransitioning = true;
-  playChime();
+// --- 画面描画 ---
+function renderGame() {
+  danBadge.textContent = `${currentDan}のだん`;
 
-  const primaryKuku = KUKU_READINGS[`${currentDan}-${currentStep}`][0];
-  questionText.textContent = `${currentDan} × ${currentStep} ＝ ${answer}`;
-  feedbackText.textContent = `⭕ ${primaryKuku}！`;
-  feedbackText.className = "feedback ok";
-
-  if (currentStep < 9) {
-    currentStep++;
-    transitionTimerId = setTimeout(() => {
-      render();
-      feedbackText.textContent = "くくを となえてね！";
-      feedbackText.className = "feedback";
-      isTransitioning = false;
-      transitionTimerId = null;
-    }, 500);
-  } else {
-    // ×9クリア後はマイクOFF・次の段セット・「次のだんへ」ボタン非活性
-    const finishedDan = currentDan;
-    const nextDan = pickNextDan(finishedDan);
-
-    transitionTimerId = setTimeout(() => {
-      stopListening(null);
-      currentDan = nextDan;
-      currentStep = 1;
-      currentEmoji = pickRandomEmoji(currentEmoji);
-      isWaitingStart = true;
-      render();
-      feedbackText.textContent = `${finishedDan}のだん クリア！「スタート」をおしてね`;
-      feedbackText.className = "feedback ok";
-      isTransitioning = false;
-      transitionTimerId = null;
-    }, 600);
-  }
-}
-
-// --- 現在の段をキャンセルして次の段へ進む ---
-function skipToNextDan() {
-  if (transitionTimerId) {
-    clearTimeout(transitionTimerId);
-    transitionTimerId = null;
-  }
-  isTransitioning = false;
-
-  if (isListening) {
-    stopListening(null);
-  }
-
-  currentDan = pickNextDan(currentDan);
-  currentStep = 1;
-  currentEmoji = pickRandomEmoji(currentEmoji);
-  isWaitingStart = true;
-
-  render();
-  feedbackText.textContent = `${currentDan}のだん に かわりました！「スタート」をおしてね`;
-  feedbackText.className = "feedback";
-}
-
-// --- 音声認識イベント ---
-if (recognition) {
-  recognition.onresult = (event) => {
-    const latestResult = event.results[event.results.length - 1];
-    const transcript = latestResult[0].transcript;
-    heardText.textContent = transcript;
-    checkAnswer(transcript);
-  };
-
-  recognition.onend = () => {
-    if (isListening) {
-      try { recognition.start(); } catch (e) {}
+  // 9つの進捗バー（×1〜×9）
+  progressBars.innerHTML = "";
+  for (let i = 1; i <= 9; i++) {
+    const bar = document.createElement("div");
+    bar.className = "progress-bar";
+    if (i < currentStep) {
+      bar.classList.add("done");
+    } else if (i === currentStep) {
+      bar.classList.add("current");
     }
-  };
+    progressBars.appendChild(bar);
+  }
 
-  recognition.onerror = (event) => {
-    if (event.error === "not-allowed") {
-      feedbackText.textContent = "マイクの きょかを オンにしてね";
-      feedbackText.className = "feedback ng";
-      stopListening("マイクの きょかを オンにしてね");
-    }
-  };
+  questionText.textContent = `${currentDan} × ${currentStep} = ？`;
 }
 
-function startListening() {
-  if (!recognition || isListening) return;
+function clearInput() {
+  answerInput.value = "";
+  answerInput.focus();
+}
 
+function syncSelects(selectedValue) {
+  titleDanSelect.value = selectedValue;
+  clearDanSelect.value = selectedValue;
+}
+
+// --- 画面遷移 ---
+function switchScreen(targetScreen) {
+  titleScreen.classList.remove("active");
+  gameScreen.classList.remove("active");
+  clearScreen.classList.remove("active");
+  targetScreen.classList.add("active");
+}
+
+function showTitleScreen() {
+  if (nextStageTimerId) {
+    clearTimeout(nextStageTimerId);
+    nextStageTimerId = null;
+  }
+  renderTitleScatter();
+  switchScreen(titleScreen);
+}
+
+function startGame(selectedMode) {
   ensureAudioContext();
 
-  isListening = true;
-  isWaitingStart = false;
-  startBtn.disabled = true;
-  stopBtn.disabled = false;
+  if (nextStageTimerId) {
+    clearTimeout(nextStageTimerId);
+    nextStageTimerId = null;
+  }
 
-  render();
-  feedbackText.textContent = "くくを となえてね！";
-  feedbackText.className = "feedback";
+  syncSelects(selectedMode);
 
-  startVolumeMeter();
-  try { recognition.start(); } catch (e) {}
+  if (selectedMode === "random") {
+    currentDan = Math.floor(Math.random() * 9) + 1;
+  } else {
+    currentDan = Number(selectedMode);
+  }
+
+  currentStep = 1;
+  answerInput.value = "";
+
+  switchScreen(gameScreen);
+  feedbackText.textContent = "となえて、または にゅうりょくして「けってい」をおしてね！";
+  feedbackText.className = "feedback-text";
+  renderGame();
+  answerInput.focus();
 }
 
-function stopListening(message = "おやすみちゅう") {
-  isListening = false;
-  startBtn.disabled = false;
-  stopBtn.disabled = true;
-  stopVolumeMeter();
-  if (recognition) {
-    try { recognition.stop(); } catch (e) {}
+function showClearScreen(finishedDan) {
+  currentEmoji = pickRandomEmoji(currentEmoji);
+  clearHeading.textContent = `おめでとう！${finishedDan}のだんクリア！`;
+  clearEmoji.textContent = currentEmoji;
+  switchScreen(clearScreen);
+}
+
+// --- 決定ボタンの処理 ---
+function handleDecide() {
+  const rawText = answerInput.value;
+  if (!rawText.trim()) {
+    feedbackText.textContent = "こたえを にゅうりょくしてね！";
+    feedbackText.className = "feedback-text ng";
+    clearInput();
+    return;
   }
-  if (message) {
-    feedbackText.textContent = message;
-    feedbackText.className = "feedback";
+
+  if (isCorrectKuku(currentDan, currentStep, rawText)) {
+    playChime();
+    const answer = currentDan * currentStep;
+    const primaryKuku = KUKU_READINGS[`${currentDan}-${currentStep}`][0];
+
+    questionText.textContent = `${currentDan} × ${currentStep} = ${answer}`;
+    feedbackText.textContent = `⭕ せいかい！（${primaryKuku}）`;
+    feedbackText.className = "feedback-text ok";
+    answerInput.value = "";
+
+    if (currentStep < 9) {
+      currentStep++;
+      nextStageTimerId = setTimeout(() => {
+        renderGame();
+        feedbackText.textContent = "くくを となえてね";
+        feedbackText.className = "feedback-text";
+        answerInput.focus();
+        nextStageTimerId = null;
+      }, 350);
+    } else {
+      // ×9までクリアしたら独立したクリア画面へ遷移
+      const finishedDan = currentDan;
+      nextStageTimerId = setTimeout(() => {
+        showClearScreen(finishedDan);
+        nextStageTimerId = null;
+      }, 450);
+    }
+  } else {
+    // 不正解時はクリアボタンと同様に入力欄を消去
+    clearInput();
+    feedbackText.textContent = "もういちど となえてみてね！";
+    feedbackText.className = "feedback-text ng";
   }
 }
 
-startBtn.addEventListener("click", startListening);
-stopBtn.addEventListener("click", () => stopListening());
-nextDanBtn.addEventListener("click", skipToNextDan);
+// --- イベント登録 ---
+titleDanSelect.addEventListener("change", () => syncSelects(titleDanSelect.value));
+clearDanSelect.addEventListener("change", () => syncSelects(clearDanSelect.value));
 
-// 初期表示
-render();
+titleStartBtn.addEventListener("click", () => startGame(titleDanSelect.value));
+clearStartBtn.addEventListener("click", () => startGame(clearDanSelect.value));
+
+gameTitleBtn.addEventListener("click", showTitleScreen);
+clearTitleBtn.addEventListener("click", showTitleScreen);
+
+decideBtn.addEventListener("click", handleDecide);
+clearBtn.addEventListener("click", clearInput);
+
+answerInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && !event.isComposing) {
+    event.preventDefault();
+    handleDecide();
+  }
+});
+
+// 初期描画
+renderTitleScatter();
