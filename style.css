@@ -18,7 +18,6 @@ body {
 
 /* 入力画面表示中は上揃えにして、キーボード表示時の見切れを防ぐ */
 body:has(#gameScreen.active) {
-  align-items: flex-start;
   padding-top: 14px;
 }
 
