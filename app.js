@@ -130,32 +130,47 @@ function playTone(freq, startTime, duration, volume) {
 
 // --- 入力文字列の正規化と判定 ---
 function normalizeKukuText(text) {
-  let s = text
-    .replace(/[\s、。！？・「」『』（）\(\)]/g, "")
-    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
-    .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+//  let s = text
+//    .replace(/[\s、。！？・「」『』（）\(\)]/g, "")
+//    .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+//    .replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
 
-  const replacements = [
-    [/印|陰|員|院|韻|イン|in/gi, "いん"],
-    [/一/g, "1"], [/二/g, "2"], [/三/g, "3"], [/四/g, "4"], [/五/g, "5"],
-    [/六/g, "6"], [/七/g, "7"], [/八/g, "8"], [/九/g, "9"], [/十/g, "10"],
-    [/位置|市/g, "いち"],
-    [/人/g, "にん"],
-    [/散|産/g, "さん"],
-    [/死|市|詩|氏|子/g, "し"],
-    [/語|後|誤|期/g, "ご"],
-    [/質|七/g, "しち"],
-    [/蜂|鉢/g, "はち"],
-    [/区|苦|句|紅|工/g, "く"],
-    [/葉っぱ/g, "はっぱ"],
-    [/白/g, "はっく"],
-    [/サザン|左袒/g, "さざん"],
-    [/サブ6|さぶ6/g, "さぶろく"]
-  ];
+  let s = String(text ?? "");
+
+  // 1. 空白・句読点・一般的な記号を除去
+  s = s.replace(/[\s\u3000、。！？・「」『』（）\(\)\[\]［］【】〜～\-ー＝＋×＊÷／:：;；,.…]/g, "");
+
+  // 2. 全角数字（０〜９）を半角数字（0〜9）に変換
+  s = s.replace(/[\uff10-\uff19]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
+
+  // 3. 漢数字（百・十を含む複合数）を半角数字に変換
+  const kanjiDigitMap = {
+    "〇": 0, "零": 0,
+    "一": 1, "二": 2, "三": 3, "四": 4,
+    "五": 5, "六": 6, "七": 7, "八": 8, "九": 9
+  };
+
+  // 例: 百 → 100、二十四 → 24、十 → 10、十五 → 15
+  s = s.replace(/百/g, "100");
+  s = s.replace(/([二三四五六七八九])?十([一二三四五六七八九])?/g, (_, tens, ones) => {
+    const t = tens ? kanjiDigitMap[tens] : 1;
+    const o = ones ? kanjiDigitMap[ones] : 0;
+    return String(t * 10 + o);
+  });
+
+  // 4. 残った単独の漢数字（〇/零、一〜九）を半角数字に変換
+  s = s.replace(/[〇零一二三四五六七八九]/g, ch => String(kanjiDigitMap[ch]));
+
+  // 5. カタカナ（ァ〜ヶ）をひらがなに変換
+  s = s.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+
+  // 6. 音声認識で出やすい漢字・英字をひらがなに変換
+  const replacements = KUKU_INP_TO_HIRA;
 
   for (const [pattern, rep] of replacements) {
     s = s.replace(pattern, rep);
   }
+  
   return s.toLowerCase();
 }
 
@@ -168,6 +183,7 @@ function isCorrectKuku(dan, step, rawText) {
 
   return validPatterns.some(pattern => {
     const normalizedTarget = normalizeKukuText(pattern);
+    console.log(JSON.stringify(normalizedSpoken));
     return normalizedSpoken.includes(normalizedTarget);
   });
 }
@@ -237,9 +253,10 @@ function startGame(selectedMode) {
 
   currentStep = 1;
   answerInput.value = "";
+  answerInput.type="text";
 
   switchScreen(gameScreen);
-  feedbackText.textContent = "となえて、または にゅうりょくして「けってい」をおしてね！";
+  feedbackText.textContent = "くくをとなえてね";
   feedbackText.className = "feedback-text";
   renderGame();
   answerInput.focus();
@@ -247,9 +264,16 @@ function startGame(selectedMode) {
 
 function showClearScreen(finishedDan) {
   currentEmoji = pickRandomEmoji(currentEmoji);
-  clearHeading.textContent = `おめでとう！${finishedDan}のだんクリア！`;
+  clearHeading.innerHTML = `おめでとう！<br><b><span style="color:magenta;">${finishedDan}のだん</span></b>クリア！`;
   clearEmoji.textContent = currentEmoji;
+  
+  const nextDan = String(finishedDan)==="9" ? 1 : (Number(finishedDan)+1);
+  const sel = document.getElementById("clearDanSelect");
+  sel.value = nextDan;
+  
   switchScreen(clearScreen);
+  
+  sel.focus();
 }
 
 // --- 決定ボタンの処理 ---
@@ -280,6 +304,11 @@ function handleDecide() {
         feedbackText.className = "feedback-text";
         answerInput.focus();
         nextStageTimerId = null;
+        
+        //console.log("currentDan="+currentDan + " step=" + currentStep );
+        //console.log("Ans ="+ Number(currentDan)*Number(currentStep));
+        //let typeNum = (Number(currentDan)*Number(currentStep)) > 9;
+        //if(typeNum){ answerInput.type = "number"; }
       }, 350);
     } else {
       // ×9までクリアしたら独立したクリア画面へ遷移
